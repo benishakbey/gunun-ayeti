@@ -4,8 +4,239 @@ import SwiftUI
 
 // MARK: - İçerik
 
-struct Metin: Codable { let arapca, turkce, kaynak: String }
+struct Metin: Codable {
+    let arapca, turkce, ingilizce, kaynak, kaynak_en, kaynak_ar: String
+
+    func ceviri(_ dil: Dil) -> String? {
+        switch dil {
+        case .tr: turkce
+        case .en: ingilizce
+        case .ar: nil
+        }
+    }
+
+    func kaynakMetni(_ dil: Dil) -> String {
+        switch dil {
+        case .tr: kaynak
+        case .en: kaynak_en
+        case .ar: kaynak_ar
+        }
+    }
+}
+
 struct Icerik: Codable { let ayetler, hadisler, dualar: [Metin] }
+
+enum Dil: String, CaseIterable {
+    case tr, en, ar
+
+    static var varsayilan: Dil {
+        for kod in Locale.preferredLanguages {
+            let k = kod.lowercased()
+            if k.hasPrefix("tr") { return .tr }
+            if k.hasPrefix("en") { return .en }
+            if k.hasPrefix("ar") { return .ar }
+        }
+        return .tr
+    }
+
+    var ad: String {
+        switch self {
+        case .tr: "Türkçe"
+        case .en: "English"
+        case .ar: "العربية"
+        }
+    }
+
+    var locale: Locale {
+        switch self {
+        case .tr: Locale(identifier: "tr_TR")
+        case .en: Locale(identifier: "en_US")
+        case .ar: Locale(identifier: "ar")
+        }
+    }
+
+    var yon: LayoutDirection { self == .ar ? .rightToLeft : .leftToRight }
+
+    var uygulamaAdi: String {
+        switch self {
+        case .tr: "Günün Ayeti"
+        case .en: "Verse of the Day"
+        case .ar: "آية اليوم"
+        }
+    }
+
+    var ayetBaslik: String {
+        switch self {
+        case .tr: "Ayet"
+        case .en: "Verse"
+        case .ar: "آية"
+        }
+    }
+
+    var hadisBaslik: String {
+        switch self {
+        case .tr: "Hadis"
+        case .en: "Hadith"
+        case .ar: "حديث"
+        }
+    }
+
+    var duaBaslik: String {
+        switch self {
+        case .tr: "Dua"
+        case .en: "Supplication"
+        case .ar: "دعاء"
+        }
+    }
+
+    var bugun: String {
+        switch self {
+        case .tr: "Bugün"
+        case .en: "Today"
+        case .ar: "اليوم"
+        }
+    }
+
+    var dilMenu: String {
+        switch self {
+        case .tr: "Dil"
+        case .en: "Language"
+        case .ar: "اللغة"
+        }
+    }
+
+    var tasarimMenu: String {
+        switch self {
+        case .tr: "Tasarım"
+        case .en: "Theme"
+        case .ar: "التصميم"
+        }
+    }
+
+    var sonrakiDil: String {
+        switch self {
+        case .tr: "Sonraki dil"
+        case .en: "Next language"
+        case .ar: "اللغة التالية"
+        }
+    }
+
+    var sonrakiTasarim: String {
+        switch self {
+        case .tr: "Sonraki tasarım"
+        case .en: "Next theme"
+        case .ar: "التصميم التالي"
+        }
+    }
+
+    var oncekiGun: String {
+        switch self {
+        case .tr: "Önceki gün"
+        case .en: "Previous day"
+        case .ar: "اليوم السابق"
+        }
+    }
+
+    var sonrakiGun: String {
+        switch self {
+        case .tr: "Sonraki gün"
+        case .en: "Next day"
+        case .ar: "اليوم التالي"
+        }
+    }
+
+    var kopyala: String {
+        switch self {
+        case .tr: "Kopyala"
+        case .en: "Copy"
+        case .ar: "نسخ"
+        }
+    }
+
+    func kopyalaErisim(_ baslik: String) -> String {
+        switch self {
+        case .tr: "\(baslik) metnini kopyala"
+        case .en: "Copy \(baslik)"
+        case .ar: "نسخ \(baslik)"
+        }
+    }
+
+    var boyutlandir: String {
+        switch self {
+        case .tr: "Boyutlandırmak için çek"
+        case .en: "Drag to resize"
+        case .ar: "اسحب لتغيير الحجم"
+        }
+    }
+
+    var buyut: String {
+        switch self {
+        case .tr: "Büyüt"
+        case .en: "Zoom In"
+        case .ar: "تكبير"
+        }
+    }
+
+    var kucult: String {
+        switch self {
+        case .tr: "Küçült"
+        case .en: "Zoom Out"
+        case .ar: "تصغير"
+        }
+    }
+
+    var normalBoyut: String {
+        switch self {
+        case .tr: "Normal boyut"
+        case .en: "Actual Size"
+        case .ar: "الحجم الطبيعي"
+        }
+    }
+
+    var arapcaGoster: String {
+        switch self {
+        case .tr: "Arapça metni göster"
+        case .en: "Show Arabic text"
+        case .ar: "إظهار النص العربي"
+        }
+    }
+
+    var giristeBaslat: String {
+        switch self {
+        case .tr: "Mac açılınca başlat"
+        case .en: "Launch at login"
+        case .ar: "التشغيل عند بدء النظام"
+        }
+    }
+
+    var kapat: String {
+        switch self {
+        case .tr: "Widget’ı kapat"
+        case .en: "Quit Widget"
+        case .ar: "إغلاق الأداة"
+        }
+    }
+
+    func temaAdi(_ t: Tema) -> String {
+        switch (self, t) {
+        case (.tr, .cam): "Cam"
+        case (.tr, .gece): "Gece ve altın"
+        case (.tr, .mushaf): "Mushaf sayfası"
+        case (.tr, .zumrut): "Zümrüt"
+        case (.tr, .lale): "Lale"
+        case (.en, .cam): "Glass"
+        case (.en, .gece): "Night & Gold"
+        case (.en, .mushaf): "Mushaf Page"
+        case (.en, .zumrut): "Emerald"
+        case (.en, .lale): "Tulip"
+        case (.ar, .cam): "زجاج"
+        case (.ar, .gece): "ليل وذهب"
+        case (.ar, .mushaf): "صفحة مصحف"
+        case (.ar, .zumrut): "زمرد"
+        case (.ar, .lale): "توليب"
+        }
+    }
+}
 
 let icerik: Icerik = {
     let url = Bundle.main.url(forResource: "icerik", withExtension: "json")
@@ -32,6 +263,9 @@ func sec(_ l: [Metin], _ gun: Int, _ adim: Int) -> Metin {
 final class Durum: ObservableObject {
     @Published var bugun = Date()
     @Published var kayma = 0
+    @Published var dil = Dil(rawValue: UserDefaults.standard.string(forKey: "dil") ?? "") ?? Dil.varsayilan {
+        didSet { UserDefaults.standard.set(dil.rawValue, forKey: "dil") }
+    }
     @Published var arapca = UserDefaults.standard.object(forKey: "arapca") as? Bool ?? true {
         didSet { UserDefaults.standard.set(arapca, forKey: "arapca") }
     }
@@ -48,8 +282,13 @@ final class Durum: ObservableObject {
         kisma = 1; olcek = Self.sinirla(max(x, 0.01))
         UserDefaults.standard.set(Double(olcek), forKey: "olcek")
     }
-    func onizle(_ t: Tema) { _tema = Published(initialValue: t) }
+    func onizle(_ t: Tema, _ dil: Dil = .tr) {
+        _tema = Published(initialValue: t)
+        _dil = Published(initialValue: dil)
+    }
     func git(_ k: Int) { kisma = 1; kayma = k }
+    func dilSec(_ yeni: Dil) { kisma = 1; dil = yeni }
+    func sonrakiDil() { let l = Dil.allCases; dilSec(l[(l.firstIndex(of: dil)! + 1) % l.count]) }
     func sonrakiTema() { let l = Tema.allCases; tema = l[(l.firstIndex(of: tema)! + 1) % l.count] }
 
     var tarih: Date { Calendar.current.date(byAdding: .day, value: kayma, to: bugun)! }
@@ -187,7 +426,7 @@ final class BolumDurumu: ObservableObject {
 }
 
 struct Bolum: View {
-    let baslik: String, m: Metin, arapca: Bool, t: Tema, o: CGFloat
+    let baslik: String, m: Metin, dil: Dil, arapca: Bool, t: Tema, o: CGFloat
     @StateObject private var s = BolumDurumu()
 
     var body: some View {
@@ -200,9 +439,9 @@ struct Bolum: View {
                 }
                 .buttonStyle(.plain).foregroundStyle(t.soluk)
                 .opacity(s.ustunde || s.kopyalandi ? 1 : 0)
-                .help("Kopyala").accessibilityLabel("\(baslik) metnini kopyala")
+                .help(dil.kopyala).accessibilityLabel(dil.kopyalaErisim(baslik))
             }
-            if arapca {
+            if arapca || dil == .ar {
                 Text(m.arapca)
                     .font(.custom("GeezaPro", size: 19 * o)).lineSpacing(5 * o).foregroundStyle(t.arapcaRengi)
                     .multilineTextAlignment(.leading)
@@ -210,9 +449,11 @@ struct Bolum: View {
                     .environment(\.layoutDirection, .rightToLeft)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(m.turkce).font(.system(size: 13.5 * o)).lineSpacing(2.5 * o).foregroundStyle(t.yazi)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(m.kaynak).font(.system(size: 11 * o)).foregroundStyle(t.soluk)
+            if let ceviri = m.ceviri(dil) {
+                Text(ceviri).font(.system(size: 13.5 * o)).lineSpacing(2.5 * o).foregroundStyle(t.yazi)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(m.kaynakMetni(dil)).font(.system(size: 11 * o)).foregroundStyle(t.soluk)
         }
         .padding(.horizontal, 20 * o).padding(.vertical, 13 * o)
         .contentShape(Rectangle())
@@ -220,8 +461,15 @@ struct Bolum: View {
     }
 
     func kopyala() {
+        let kaynak = m.kaynakMetni(dil)
+        let icerikMetni: String
+        if let ceviri = m.ceviri(dil) {
+            icerikMetni = arapca ? "\(m.arapca)\n\n\(ceviri)\n(\(kaynak))" : "\(ceviri)\n(\(kaynak))"
+        } else {
+            icerikMetni = "\(m.arapca)\n(\(kaynak))"
+        }
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString("\(m.arapca)\n\n\(m.turkce)\n(\(m.kaynak))", forType: .string)
+        NSPasteboard.general.setString(icerikMetni, forType: .string)
         s.kopyalandi = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { s.kopyalandi = false }
     }
@@ -253,23 +501,26 @@ struct Widget: View {
         let t = d.tema, o = d.o
         VStack(spacing: 0) {
             HStack(spacing: 8 * o) {
-                Text(d.tarih.formatted(.dateTime.day().month(.wide).weekday(.wide).locale(Locale(identifier: "tr_TR"))))
+                Text(d.tarih.formatted(.dateTime.day().month(.wide).weekday(.wide).locale(d.dil.locale)))
                     .font(.system(size: 13 * o, weight: .semibold)).foregroundStyle(t.yazi)
+                    .lineLimit(1).minimumScaleFactor(0.85)
                 Spacer()
-                if d.kayma != 0 { Button("Bugün") { d.git(0) }.font(.system(size: 11 * o)) }
-                simge("paintpalette", "Sonraki tasarım", o) { d.sonrakiTema() }
-                simge("chevron.left", "Önceki gün", o) { d.git(d.kayma - 1) }
-                simge("chevron.right", "Sonraki gün", o) { d.git(d.kayma + 1) }
+                if d.kayma != 0 { Button(d.dil.bugun) { d.git(0) }.font(.system(size: 11 * o)) }
+                simge("globe", d.dil.sonrakiDil, o) { d.sonrakiDil() }
+                simge("paintpalette", d.dil.sonrakiTasarim, o) { d.sonrakiTema() }
+                simge(d.dil == .ar ? "chevron.right" : "chevron.left", d.dil.oncekiGun, o) { d.git(d.kayma - 1) }
+                simge(d.dil == .ar ? "chevron.left" : "chevron.right", d.dil.sonrakiGun, o) { d.git(d.kayma + 1) }
             }
             .buttonStyle(.plain).foregroundStyle(t.soluk)
             .padding(.horizontal, 20 * o).padding(.top, 15 * o).padding(.bottom, 9 * o)
             cizgi(t, o)
-            Bolum(baslik: "Ayet", m: d.ayet, arapca: d.arapca, t: t, o: o)
+            Bolum(baslik: d.dil.ayetBaslik, m: d.ayet, dil: d.dil, arapca: d.arapca, t: t, o: o)
             cizgi(t, o)
-            Bolum(baslik: "Hadis", m: d.hadis, arapca: d.arapca, t: t, o: o)
+            Bolum(baslik: d.dil.hadisBaslik, m: d.hadis, dil: d.dil, arapca: d.arapca, t: t, o: o)
             cizgi(t, o)
-            Bolum(baslik: "Dua", m: d.dua, arapca: d.arapca, t: t, o: o)
+            Bolum(baslik: d.dil.duaBaslik, m: d.dua, dil: d.dil, arapca: d.arapca, t: t, o: o)
         }
+        .environment(\.layoutDirection, d.dil.yon)
         .padding(.bottom, 4 * o)
         .frame(width: genislik * o)
         .fixedSize(horizontal: false, vertical: true)
@@ -277,8 +528,9 @@ struct Widget: View {
         .overlay(alignment: .bottomTrailing) {
             Image(systemName: "arrow.down.right").font(.system(size: 9 * o, weight: .semibold)).foregroundStyle(t.soluk)
                 .padding(13 * o).accessibilityHidden(true)
-            if !onizleme { Tutamak(d: d).frame(width: 34 * o, height: 34 * o).help("Boyutlandırmak için çek") }
+            if !onizleme { Tutamak(d: d).frame(width: 34 * o, height: 34 * o).help(d.dil.boyutlandir) }
         }
+        .environment(\.layoutDirection, .leftToRight)
         .clipShape(RoundedRectangle(cornerRadius: 18 * o, style: .continuous))
     }
     func simge(_ ad: String, _ ne: String, _ o: CGFloat, _ is_: @escaping () -> Void) -> some View {
@@ -306,6 +558,7 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ n: Notification) {
         let kok = Widget(d: durum)
             .onGeometryChange(for: CGSize.self, of: { $0.size }) { [weak self] in self?.boyutla($0) }
+            .onChange(of: durum.dil) { [weak self] _, yeni in self?.pencere?.title = yeni.uygulamaAdi }
         ev = NSHostingView(rootView: AnyView(kok))
         ev.sizingOptions = []
 
@@ -316,7 +569,7 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSMenuDelegate {
         pencere.hasShadow = true
         pencere.hidesOnDeactivate = false
         pencere.isMovableByWindowBackground = true
-        pencere.title = "Günün Ayeti"
+        pencere.title = durum.dil.uygulamaAdi
         // Masaüstü simgelerinin hemen üstünde, bütün uygulama pencerelerinin altında durur.
         pencere.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
         pencere.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
@@ -376,24 +629,35 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+        let d = durum.dil
         func ekle(_ ad: String, _ s: Selector, _ acik: Bool = false) {
             let i = NSMenuItem(title: ad, action: s, keyEquivalent: ""); i.target = self; i.state = acik ? .on : .off
             menu.addItem(i)
         }
+        let dm = NSMenu()
+        for dil in Dil.allCases {
+            let i = NSMenuItem(title: dil.ad, action: #selector(dilSec), keyEquivalent: "")
+            i.target = self; i.representedObject = dil.rawValue; i.state = durum.dil == dil ? .on : .off
+            dm.addItem(i)
+        }
+        let ds = NSMenuItem(title: d.dilMenu, action: nil, keyEquivalent: ""); ds.submenu = dm; menu.addItem(ds)
         let tm = NSMenu()
         for t in Tema.allCases {
-            let i = NSMenuItem(title: t.ad, action: #selector(temaSec), keyEquivalent: "")
+            let i = NSMenuItem(title: d.temaAdi(t), action: #selector(temaSec), keyEquivalent: "")
             i.target = self; i.representedObject = t.rawValue; i.state = durum.tema == t ? .on : .off
             tm.addItem(i)
         }
-        let ts = NSMenuItem(title: "Tasarım", action: nil, keyEquivalent: ""); ts.submenu = tm; menu.addItem(ts)
-        ekle("Büyüt", #selector(buyut)); ekle("Küçült", #selector(kucult)); ekle("Normal boyut", #selector(normal))
+        let ts = NSMenuItem(title: d.tasarimMenu, action: nil, keyEquivalent: ""); ts.submenu = tm; menu.addItem(ts)
+        ekle(d.buyut, #selector(buyut)); ekle(d.kucult, #selector(kucult)); ekle(d.normalBoyut, #selector(normal))
         menu.addItem(.separator())
-        ekle("Arapça metni göster", #selector(arapcaDegistir), durum.arapca)
-        ekle("Mac açılınca başlat", #selector(girisDegistir), SMAppService.mainApp.status == .enabled)
+        if durum.dil != .ar {
+            ekle(d.arapcaGoster, #selector(arapcaDegistir), durum.arapca)
+        }
+        ekle(d.giristeBaslat, #selector(girisDegistir), SMAppService.mainApp.status == .enabled)
         menu.addItem(.separator())
-        ekle("Widget’ı kapat", #selector(kapat))
+        ekle(d.kapat, #selector(kapat))
     }
+    @objc func dilSec(_ i: NSMenuItem) { durum.dilSec(Dil(rawValue: i.representedObject as! String)!) }
     @objc func temaSec(_ i: NSMenuItem) { durum.tema = Tema(rawValue: i.representedObject as! String)! }
     @objc func buyut() { durum.olcekle(durum.o + 0.1) }
     @objc func kucult() { durum.olcekle(durum.o - 0.1) }
@@ -417,19 +681,22 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
 /// Geliştirme kontrolü: `GununAyeti --kontrol <klasör>` en uzun günü bulur ve görünümü PNG olarak yazar.
 @MainActor func kontrol(_ klasor: String) {
-    func boy(_ l: [Metin]) -> (CGFloat, Metin) {
-        l.map { m in (NSHostingView(rootView: Bolum(baslik: "Ayet", m: m, arapca: true, t: .gece, o: 1).frame(width: genislik)).fittingSize.height, m) }.max { $0.0 < $1.0 }!
+    func boy(_ l: [Metin], _ dil: Dil) -> (CGFloat, Metin) {
+        l.map { m in (NSHostingView(rootView: Bolum(baslik: dil.ayetBaslik, m: m, dil: dil, arapca: true, t: .gece, o: 1).frame(width: genislik)).fittingSize.height, m) }.max { $0.0 < $1.0 }!
     }
-    let e = [boy(icerik.ayetler), boy(icerik.hadisler), boy(icerik.dualar)]
-    print("en uzun bölümler:", e.map { "\($0.1.kaynak)=\(Int($0.0))" }, "toplam ≈", Int(e.map(\.0).reduce(45, +)))
+    for dil in Dil.allCases {
+        let e = [boy(icerik.ayetler, dil), boy(icerik.hadisler, dil), boy(icerik.dualar, dil)]
+        print(dil.rawValue, "en uzun bölümler:", e.map { "\($0.1.kaynakMetni(dil))=\(Int($0.0))" }, "toplam ≈", Int(e.map(\.0).reduce(45, +)))
+    }
     for (ad, l, a) in [("ayet", icerik.ayetler, 71), ("hadis", icerik.hadisler, 50), ("dua", icerik.dualar, 34)] {
-        print(ad, "tam tur:", Set((0..<l.count).map { sec(l, $0, a).arapca }).count == l.count, "geçmiş gün:", !sec(l, -5, a).turkce.isEmpty)
+        let tam = l.allSatisfy { !$0.arapca.isEmpty && !$0.turkce.isEmpty && !$0.ingilizce.isEmpty && !$0.kaynak.isEmpty && !$0.kaynak_en.isEmpty && !$0.kaynak_ar.isEmpty }
+        print(ad, "tam tur:", Set((0..<l.count).map { sec(l, $0, a).arapca }).count == l.count, "geçmiş gün:", !sec(l, -5, a).turkce.isEmpty, "tüm diller dolu:", tam)
     }
     let ds = Tema.allCases.map { t in let d = Durum(); d.onizle(t); return d }
     resim(HStack(alignment: .top, spacing: 24) {
         ForEach(0..<ds.count, id: \.self) { i in
             VStack(spacing: 14) {
-                Text("\(i + 1). \(ds[i].tema.ad)").font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+                Text("\(i + 1). \(ds[i].dil.temaAdi(ds[i].tema))").font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
                 Widget(d: ds[i], onizleme: true).background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.17)))
             }
         }

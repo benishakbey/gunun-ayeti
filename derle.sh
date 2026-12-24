@@ -14,8 +14,9 @@ cat > "$A/Info.plist" <<'P'
 <key>CFBundleName</key><string>Günün Ayeti</string>
 <key>CFBundleExecutable</key><string>GununAyeti</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFBundleShortVersionString</key><string>1.1</string>
 <key>CFBundleVersion</key><string>1</string>
+<key>CFBundleLocalizations</key><array><string>tr</string><string>en</string><string>ar</string></array>
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>LSUIElement</key><true/>
 </dict></plist>
